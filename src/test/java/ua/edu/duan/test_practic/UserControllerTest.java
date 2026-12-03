@@ -14,8 +14,7 @@ import java.util.List;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -76,5 +75,42 @@ class UserControllerTest {
                 .andExpect(jsonPath("$[0].userName").value("Anastasia"));
 
         verify(userService).getAllUsers();
+    }
+
+    @Test
+    void updateUserNameReturns200AndCallsService() throws Exception {
+        mockMvc.perform(patch("/users")
+                        .param("login", "test_user")
+                        .param("name", "NewName"))
+                .andExpect(status().isOk());
+        verify(userService).updateUserName("test_user", "NewName");
+    }
+    @Test
+    void updateUserNameWithoutParametersReturns400() throws Exception {
+        mockMvc.perform(patch("/users"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(userService);
+    }
+    @Test
+    void updateUserNameWithoutNameReturns400() throws Exception {
+        mockMvc.perform(patch("/users")
+                        .param("login", "test_user"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(userService);
+    }
+
+    @Test
+    void deleteUserReturns200AndCallsService() throws Exception {
+        mockMvc.perform(delete("/users")
+                        .param("login", "test_user"))
+                .andExpect(status().isOk());
+        verify(userService).deleteUser("test_user");
+    }
+
+    @Test
+    void deleteUserWithoutLoginReturns400() throws Exception {
+        mockMvc.perform(delete("/users"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(userService);
     }
 }

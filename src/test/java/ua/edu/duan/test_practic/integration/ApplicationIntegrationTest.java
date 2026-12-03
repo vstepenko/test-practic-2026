@@ -12,15 +12,16 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import ua.edu.duan.test_practic.repository.UserRepository;
 
-import static org.mockito.Mockito.verify;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("integration")
-// @TestPropertySource має вищий пріоритет, ніж змінні оточення (SPRING_DATASOURCE_URL тощо),
-// тому тест гарантовано йде в H2, навіть якщо на машині налаштований PostgreSQL.
+
 @TestPropertySource(locations = "classpath:application-integration.properties")
 class ApplicationIntegrationTest {
 
@@ -46,6 +47,46 @@ class ApplicationIntegrationTest {
                         .param("email", "test@example.com"))
                 .andExpect(status().isOk());
 
+        mockMvc.perform(get("/users").param("login", "test_user"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.login").value("test_user"));
+
+        assertTrue(userRepository.existsById("test_user"));
+
+    }
+
+    @Test
+    void updateUserNameChangesNameInDatabase() throws Exception {
+        mockMvc.perform(post("/users")
+                        .param("login", "test_user")
+                        .param("name", "Anastasia")
+                        .param("email", "test@example.com"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(patch("/users")
+                        .param("login", "test_user")
+                        .param("name", "NewName"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/users").param("login", "test_user"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.userName").value("NewName"));
+    }
+
+    @Test
+    void deleteUserRemovesUserFromDatabase() throws Exception {
+        mockMvc.perform(post("/users")
+                        .param("login", "test_user")
+                        .param("name", "Anastasia")
+                        .param("email", "test@example.com"))
+                .andExpect(status().isOk());
+        assertTrue(userRepository.existsById("test_user"));
+
+        mockMvc.perform(delete("/users")
+                        .param("login", "test_user"))
+                .andExpect(status().isOk());
+
+        assertFalse(userRepository.existsById("test_user"));
     }
 }
 
