@@ -32,4 +32,12 @@ public class UserService {
                 () -> new RuntimeException("user not found")
         );
     }
+    public void updateUserName(String login, String name) {
+        UserEntity userEntity = getUser(login);
+        userEntity.setUserName(name);
+        userRepository.save(userEntity);
+    }
+    public void deleteUser(String login) {
+        userRepository.deleteById(login);
+    }
 }

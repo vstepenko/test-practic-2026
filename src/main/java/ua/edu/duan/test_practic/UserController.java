@@ -35,4 +35,14 @@ public class UserController {
     public UserEntity getUser(@RequestParam String login){
         return userService.getUser(login);
     }
+
+    @PatchMapping
+    public void updateUserName(@RequestParam String login,
+                               @RequestParam String name) {
+        userService.updateUserName(login, name);
+    }
+    @DeleteMapping
+    public void deleteUser(@RequestParam String login) {
+        userService.deleteUser(login);
+    }
 }
